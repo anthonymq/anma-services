@@ -1,0 +1,146 @@
+name: Déploiement Production (OVH SFTP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simulation sans écriture sur OVH (vérification + liste des fichiers)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ovh-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Contrôle statique avant prod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier HTML, liens, ancres et contrat sans script
+        run: python3 scripts/check-site.py
+
+  deploy-ovh:
+    name: Déployer sur OVH (anma-services.com)
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://anma-services.com/
+    env:
+      OVH_SFTP_HOST: ${{ vars.OVH_SFTP_HOST }}
+      OVH_SFTP_PORT: ${{ vars.OVH_SFTP_PORT || '22' }}
+      OVH_SFTP_USER: ${{ vars.OVH_SFTP_USER }}
+      OVH_REMOTE_DIR: ${{ vars.OVH_REMOTE_DIR || 'www' }}
+      OVH_SFTP_PASS: ${{ secrets.OVH_SFTP_PASS }}
+      OVH_SFTP_SSH_KEY: ${{ secrets.OVH_SFTP_SSH_KEY }}
+      OVH_SFTP_HOST_KEY: ${{ vars.OVH_SFTP_HOST_KEY }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les variables et secrets OVH requis
+        run: |
+          if [[ "$DRY_RUN" != "true" ]]; then
+            if [[ -z "$OVH_SFTP_HOST" || -z "$OVH_SFTP_USER" ]]; then
+              echo "::error::Configurez les variables OVH_SFTP_HOST et OVH_SFTP_USER dans l'environnement GitHub 'production'."
+              exit 1
+            fi
+            if [[ -z "$OVH_SFTP_PASS" && -z "$OVH_SFTP_SSH_KEY" ]]; then
+              echo "::error::Configurez le secret OVH_SFTP_PASS (ou OVH_SFTP_SSH_KEY) dans l'environnement GitHub 'production'."
+              exit 1
+            fi
+          fi
+
+      - name: Installer lftp
+        if: inputs.dry_run != true
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Préparer known_hosts (et clé SSH si fournie)
+        if: inputs.dry_run != true
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          if [[ -n "$OVH_SFTP_HOST_KEY" ]]; then
+            printf '%s\n' "$OVH_SFTP_HOST_KEY" >> ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$OVH_SFTP_PORT" -t ed25519,rsa "$OVH_SFTP_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+          if [[ -n "$OVH_SFTP_SSH_KEY" ]]; then
+            printf '%s\n' "$OVH_SFTP_SSH_KEY" > ~/.ssh/ovh_deploy_key
+            chmod 600 ~/.ssh/ovh_deploy_key
+          fi
+
+      - name: Lister les fichiers (dry-run)
+        if: inputs.dry_run == true
+        run: |
+          echo "=== DRY RUN — fichiers qui seraient déployés vers ${OVH_SFTP_USER}@${OVH_SFTP_HOST}:${OVH_REMOTE_DIR}/ ==="
+          (cd public && find . -type f | sort | sed 's|^\./|  |')
+
+      - name: Transférer public/ en SFTP (sans supprimer .htaccess ni fichiers étrangers)
+        if: inputs.dry_run != true
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def lftp_quote(val: str) -> str:
+              return '"' + val.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+          host = os.environ["OVH_SFTP_HOST"]
+          port = os.environ["OVH_SFTP_PORT"]
+          user = os.environ["OVH_SFTP_USER"]
+          remote_dir = os.environ["OVH_REMOTE_DIR"]
+          password = os.environ.get("OVH_SFTP_PASS", "")
+          key_file = Path.home() / ".ssh/ovh_deploy_key"
+
+          ssh_opts = f"-p {port} -o StrictHostKeyChecking=yes"
+          if key_file.is_file():
+              ssh_opts += f" -i {key_file} -o IdentitiesOnly=yes"
+              open_cmd = f"open -u {lftp_quote(user)}, sftp://{host}:{port}"
+          else:
+              open_cmd = f"open -u {lftp_quote(user)},{lftp_quote(password)} sftp://{host}:{port}"
+
+          script = "\n".join([
+              "set cmd:fail-exit yes",
+              "set net:max-retries 2",
+              "set net:timeout 30",
+              f"set sftp:connect-program {lftp_quote('ssh ' + ssh_opts)}",
+              open_cmd,
+              f"mirror --reverse --verbose --no-perms --no-umask --exclude-glob '.DS_Store' --exclude-glob '.htaccess' public {lftp_quote(remote_dir)}",
+              "bye",
+              "",
+          ])
+          out = Path(os.environ["RUNNER_TEMP"]) / "deploy.lftp"
+          out.write_text(script, encoding="utf-8")
+          out.chmod(0o600)
+          PY
+          trap 'rm -f "$RUNNER_TEMP/deploy.lftp" ~/.ssh/ovh_deploy_key' EXIT
+          lftp -f "$RUNNER_TEMP/deploy.lftp"
+
+      - name: Vérifier la production en HTTPS (9 URLs + titre)
+        if: inputs.dry_run != true
+        run: |
+          URLS=(
+            "https://anma-services.com/"
+            "https://anma-services.com/mentions-legales/"
+            "https://anma-services.com/graine-de-lecteur/"
+            "https://anma-services.com/graine-de-lecteur/support/"
+            "https://anma-services.com/graine-de-lecteur/confidentialite/"
+            "https://anma-services.com/assets/anma.css"
+            "https://anma-services.com/assets/signe.svg"
+            "https://anma-services.com/assets/anma.webp"
+            "https://anma-services.com/assets/architecte-si.jpg"
+          )
+          for url in "${URLS[@]}"; do
+            code="$(curl -fsS -o /dev/null -w '%{http_code}' "$url")"
+            echo "  [$code] $url"
+            test "$code" = "200"
+          done
+          curl -fsS "https://anma-services.com/" | grep -q "ANMA Services"
+          echo "OK : production vérifiée."

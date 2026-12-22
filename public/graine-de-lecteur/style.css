@@ -1,0 +1,105 @@
+:root {
+  --paper: #fffbf1;
+  --forest: #193f32;
+  --leaf: #27634b;
+  --ink: #36473e;
+  --rust: #a44025;
+  --line: #d7d9c8;
+  --serif: Georgia, "Times New Roman", serif;
+  --space: clamp(3.5rem, 7vw, 7rem);
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1.075rem/1.6 "Avenir Next", system-ui, sans-serif }
+.wrap { width: min(74rem, 90%); margin-inline: auto }
+.section { padding-block: var(--space) }
+img { display: block; max-width: 100%; height: auto }
+a { color: var(--leaf); text-underline-offset: .27em }
+a:hover { color: var(--rust) }
+:focus-visible, .workshops input:focus-visible + label { outline: 3px solid #aa5112; outline-offset: 4px }
+header, nav, footer, .brand, .button, .eyebrow { display: flex; align-items: center }
+header { justify-content: space-between; gap: 1rem; padding-block: 1.4rem; border-bottom: 1px solid var(--line) }
+.brand { gap: .55rem; font: bold 1.48rem/1.15 var(--serif); letter-spacing: -.04em; color: var(--forest); text-decoration: none }
+nav, footer { gap: clamp(1rem, 3vw, 2.8rem); font-size: .96rem; font-weight: 600 }
+nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none }
+nav a:hover, footer a:hover, a[aria-current]:not(.brand) { text-decoration: underline }
+nav a:last-child { padding-inline: 1.15rem; border: 1px solid currentColor; border-radius: 2rem }
+footer { border-top: 1px solid var(--line); padding-block: 1.8rem; flex-wrap: wrap }
+footer span { margin-right: auto; font-weight: 500 }
+h1, h2, h3 { font-family: var(--serif); color: var(--forest); margin: 0; text-wrap: balance }
+h1 { font-size: clamp(2.3rem, 4.75vw, 4.2rem); line-height: 1.07; letter-spacing: -.045em }
+h1 em { color: var(--rust); font-weight: 400 }
+h2 { font-size: clamp(2.15rem, 3.65vw, 3.4rem); line-height: 1.08; letter-spacing: -.042em }
+h3 { font-size: 1.6rem; line-height: 1.2 }
+.eyebrow { gap: .65rem; margin: 0 0 1.1rem; font-size: .82rem; letter-spacing: .12em; font-weight: 750; text-transform: uppercase; color: var(--leaf) }
+.dot { width: .63rem; height: .63rem; border-radius: 50%; background: #d99729 }
+.hero, .split, .prices, .questions, .document { display: grid; align-items: center }
+.hero { grid-template-columns: 48% 52%; padding-block: clamp(3.5rem, 6vw, 6rem) }
+.lead { max-width: 29rem; font-size: 1.16rem; margin: 1.55rem 0 2rem }
+.button { gap: 1.5rem; border-radius: 3rem; padding: .93rem 1.55rem; background: var(--leaf); color: white; text-decoration: none; font-weight: 650; width: fit-content }
+.button span { font-size: 1.5rem; line-height: 1 }
+.button:hover { background: var(--forest); color: white }
+.picture { position: relative; margin-right: -6%; margin-left: -4% }
+.lili { width: 100%; aspect-ratio: 1.4; object-fit: cover; border-radius: 56% 44% 42% 58% / 59% 54% 46% 41%; mix-blend-mode: multiply }
+.sun { position: absolute; width: 15%; top: -1%; left: 7%; transform: rotate(9deg) }
+.split { grid-template-columns: 1.1fr 1fr; gap: var(--space) }
+.voice { background: #e4ecd9; padding-block: var(--space) }
+.voice h2 { max-width: 14ch }
+.screen { display: block; background: #252623; padding: 2.35%; border-radius: 5% / 7.5%; box-shadow: 0 1.4rem 2rem -1rem #193f324d; border: 2px solid #565850; cursor: zoom-in }
+.screen img { width: 100%; border-radius: 2.8% / 4% }
+.textlink { display: inline-block; font-weight: 650; padding-block: .55rem }
+.workshops { position: relative; min-width: 0; border: 0; margin: 2.8rem 0 0; padding: 0; display: grid; grid-template-columns: 38% 56%; justify-content: space-between; align-items: center }
+.sr, .workshops input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.workshops label { display: flex; gap: 1.3rem; grid-column: 1; cursor: pointer; border-top: 1px solid var(--line); padding: 1rem .75rem; font-size: 1rem }
+.workshops label:hover { background: #f5f0e2 }
+.workshops b { color: var(--rust); font: italic 1.35rem var(--serif) }
+.workshops strong { display: block; color: var(--forest); font: bold 1.32rem/1.25 var(--serif); margin-bottom: .3rem }
+.workshops .screen { display: none; grid-column: 2; grid-row: 1 / span 5 }
+.workshops input:checked + label { background: #e4ecd9; border-color: var(--leaf) }
+.workshops input:checked + label + a { display: block }
+.story { grid-template-columns: 1fr 1.08fr; border-top: 1px solid var(--line) }
+.offers { background: #ffedce }
+.prices { grid-template-columns: 1fr 1fr; gap: 2rem; margin-block: 2.35rem; align-items: stretch }
+.prices article { border-top: 2px solid var(--rust); padding-top: 1.3rem }
+.prices article + article { border-color: var(--leaf) }
+.prices strong { display: block; font: bold 2.2rem var(--serif); color: var(--rust); margin-top: .55rem }
+.prices article + article strong { color: var(--leaf) }
+.prices small { font: 600 1rem system-ui, sans-serif }
+.prices p { margin: .6rem 0 0; max-width: 48ch }
+.offers .wrap > p:not(.eyebrow) { font-size: .96rem }
+.questions, .document { grid-template-columns: 35% 1fr; align-items: start; gap: 6% }
+.questions img { margin-top: 1.4rem }
+details { border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; padding: 1.15rem 0; color: var(--forest); font-weight: 650 }
+summary:hover { color: var(--rust) }
+summary::marker { color: var(--leaf) }
+details p { margin-top: 0 }
+.questions .textlink { margin-top: 1.4rem }
+.document { padding-block: var(--space); overflow-wrap: anywhere }
+.document h1 { font-size: clamp(2rem, 3.65vw, 3.25rem) }
+.document aside a { display: inline-block; max-width: 100% }
+.document h2 { margin-top: 2.35rem; font-size: 1.9rem; letter-spacing: -.025em }
+.document article > :first-child { margin-top: 0 }
+.document article { max-width: 64ch }
+.document aside img { margin-top: 1.6rem }
+.document li { padding-left: .35rem; margin: .4rem 0 }
+@media (max-width: 54rem) {
+  header { flex-direction: column; padding: 1rem 0 .45rem; gap: .5rem }
+  nav { width: 100%; justify-content: space-around; flex-wrap: wrap; gap: 0 .75rem; font-size: .91rem }
+  nav a:last-child { padding: 0; border: 0 }
+  .hero, .split, .prices, .questions, .document { grid-template-columns: 1fr; gap: 2rem }
+  .wrap { max-width: 40rem }
+  .hero { padding-block: 2.55rem 3.5rem }
+  h1 { font-size: clamp(2.2rem, 9.4vw, 3.95rem) }
+  .document h1 { font-size: clamp(2rem, 9.4vw, 3.25rem) }
+  .lead { font-size: 1.05rem; margin-block: 1.15rem 1.4rem }
+  .picture { margin: 0 }
+  .lili { aspect-ratio: 1.6 }
+  .voice .screen { order: 2 }
+  .workshops { margin-top: 1.7rem; grid-template-columns: 1fr }
+  .workshops label { padding: .8rem; gap: .85rem }
+  .workshops .screen { grid-column: 1; grid-row: 6; margin-top: 1rem }
+  .questions img, .document aside img { display: none }
+  .prices { margin-block: 1.6rem }
+  footer { gap: .3rem 1.5rem }
+  footer span { width: 100% }
+}

@@ -1,0 +1,5 @@
+.DS_Store
+/backups/
+/anma-ovh-*.zip
+__pycache__/
+*.pyc

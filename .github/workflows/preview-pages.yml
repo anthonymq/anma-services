@@ -1,0 +1,55 @@
+name: Review (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Contrôle statique du site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier HTML, liens, ancres et contrat sans script
+        run: python3 scripts/check-site.py
+
+  deploy-pages:
+    name: Publier la prévisualisation sur GitHub Pages
+    needs: verify
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer le bundle de review (avec robots.txt anti-indexation)
+        run: |
+          mkdir -p _pages
+          cp -R public/. _pages/
+          touch _pages/.nojekyll
+          printf 'User-agent: *\nDisallow: /\n' > _pages/robots.txt
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Charger l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages
+
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
