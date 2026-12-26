@@ -16,6 +16,7 @@ REQUIRED_PAGES = [
     "graine-de-lecteur/index.html",
     "graine-de-lecteur/support/index.html",
     "graine-de-lecteur/confidentialite/index.html",
+    "graine-de-lecteur/confidentialite/android/index.html",
 ]
 
 REQUIRED_ASSETS = [

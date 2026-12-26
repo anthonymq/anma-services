@@ -123,7 +123,7 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/deploy.lftp" ~/.ssh/ovh_deploy_key' EXIT
           lftp -f "$RUNNER_TEMP/deploy.lftp"
 
-      - name: Vérifier la production en HTTPS (9 URLs + titre)
+      - name: Vérifier la production en HTTPS (10 URLs + titre)
         if: inputs.dry_run != true
         run: |
           URLS=(
@@ -132,6 +132,7 @@ jobs:
             "https://anma-services.com/graine-de-lecteur/"
             "https://anma-services.com/graine-de-lecteur/support/"
             "https://anma-services.com/graine-de-lecteur/confidentialite/"
+            "https://anma-services.com/graine-de-lecteur/confidentialite/android/"
             "https://anma-services.com/assets/anma.css"
             "https://anma-services.com/assets/signe.svg"
             "https://anma-services.com/assets/anma.webp"

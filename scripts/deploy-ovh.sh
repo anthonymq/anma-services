@@ -160,6 +160,7 @@ URLS=(
   "https://anma-services.com/graine-de-lecteur/"
   "https://anma-services.com/graine-de-lecteur/support/"
   "https://anma-services.com/graine-de-lecteur/confidentialite/"
+  "https://anma-services.com/graine-de-lecteur/confidentialite/android/"
   "https://anma-services.com/assets/anma.css"
   "https://anma-services.com/assets/signe.svg"
   "https://anma-services.com/assets/anma.webp"
@@ -178,4 +179,4 @@ if [[ "$FAIL" -ne 0 ]]; then
   echo "Attention : au moins une URL n'a pas renvoyé 200." >&2
   exit 1
 fi
-echo "Déploiement SFTP terminé et vérifié (9/9 URLs en 200 OK)."
+echo "Déploiement SFTP terminé et vérifié (10/10 URLs en 200 OK)."
